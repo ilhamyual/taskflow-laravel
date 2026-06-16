@@ -1,0 +1,455 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+
+@layer components {
+    
+    /* css tombol calce close */
+    .tf-btn-cancel {
+        @apply px-7 py-3 rounded-xl bg-white border border-gray-200 text-gray-600 font-semibold
+            hover:bg-blue-50 hover:border-blue-300 hover:text-blue-600 hover:-translate-y-0.5
+            active:translate-y-0 active:scale-95 transition duration-200;
+    }
+
+    .tf-btn-cancel-danger {
+        @apply w-full px-5 py-3 rounded-xl bg-white border border-gray-200 text-gray-600 font-semibold
+            hover:bg-red-50 hover:border-red-200 hover:text-red-500 hover:-translate-y-0.5
+            active:translate-y-0 active:scale-95 transition duration-200;
+    }
+
+    /* animasi task yang lingkaran */
+    .tf-progress-chart {
+        position: relative;
+        width: 11rem;
+        height: 11rem;
+    }
+
+    .tf-progress-ring {
+        width: 100%;
+        height: 100%;
+        transform: rotate(-90deg);
+    }
+
+    .tf-progress-track {
+        fill: none;
+        stroke: #f3f4f6;
+        stroke-width: 14;
+    }
+
+    .tf-progress-segment {
+        fill: none;
+        stroke-width: 14;
+        stroke-linecap: round;
+        cursor: pointer;
+        transition: stroke-width 0.25s ease, filter 0.25s ease, opacity 0.25s ease;
+    }
+
+    .tf-progress-segment:hover {
+        stroke-width: 18;
+        filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.18));
+        opacity: 0.95;
+    }
+
+    .tf-progress-completed {
+        stroke: #22c55e;
+    }
+
+    .tf-progress-in-progress {
+        stroke: #3b82f6;
+    }
+
+    .tf-progress-pending {
+        stroke: #d1d5db;
+    }
+
+    .tf-progress-center {
+        position: absolute;
+        inset: 50%;
+        width: 7rem;
+        height: 7rem;
+        transform: translate(-50%, -50%);
+        background: white;
+        border-radius: 9999px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .tf-progress-tooltip {
+        position: absolute;
+        left: 50%;
+        top: -0.75rem;
+        transform: translate(-50%, -10px);
+        background: #111827;
+        color: white;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 0.5rem 0.75rem;
+        border-radius: 0.75rem;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease, transform 0.25s ease;
+        box-shadow: 0 12px 24px rgba(15, 23, 42, 0.22);
+    }
+
+    .tf-progress-tooltip::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: -6px;
+        transform: translateX(-50%);
+        border-width: 6px 6px 0 6px;
+        border-style: solid;
+        border-color: #111827 transparent transparent transparent;
+    }
+
+    .tf-tooltip-completed {
+        background: #16a34a;
+    }
+
+    .tf-tooltip-completed::after {
+        border-color: #16a34a transparent transparent transparent;
+    }
+
+    .tf-tooltip-in-progress {
+        background: #2563eb;
+    }
+
+    .tf-tooltip-in-progress::after {
+        border-color: #2563eb transparent transparent transparent;
+    }
+
+    .tf-tooltip-pending {
+        background: #4b5563;
+    }
+
+    .tf-tooltip-pending::after {
+        border-color: #4b5563 transparent transparent transparent;
+    }
+
+    .tf-progress-chart:has(.tf-progress-completed:hover) .tf-tooltip-completed,
+    .tf-progress-chart:has(.tf-progress-in-progress:hover) .tf-tooltip-in-progress,
+    .tf-progress-chart:has(.tf-progress-pending:hover) .tf-tooltip-pending {
+        opacity: 1;
+        transform: translate(-50%, -18px);
+    }
+    /* batas animasi di task yang lingkaran */
+
+    .tf-table-scroll {
+        scrollbar-width: thin;
+        scrollbar-color: #CBD5E1 transparent;
+    }
+
+    .tf-table-scroll::-webkit-scrollbar {
+        height: 6px;
+    }
+
+    .tf-table-scroll::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .tf-table-scroll::-webkit-scrollbar-thumb {
+        background: #CBD5E1;
+        border-radius: 9999px;
+    }
+
+    .tf-dropdown {
+        position: relative;
+        width: 100%;
+    }
+
+    .tf-dropdown-trigger {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        height: 3rem;
+        padding: 0 1rem;
+        background: #ffffff;
+        border: 1px solid #E5E7EB;
+        border-radius: 0.75rem;
+        font-size: 14px;
+        color: #111827;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-weight: 500;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    .tf-dropdown-trigger:hover {
+        border-color: #D1D5DB;
+        background: #F9FAFB;
+    }
+
+    .tf-dropdown-trigger.open {
+        border-color: #3B82F6;
+        background: #F9FAFB;
+        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
+    }
+
+    .tf-dropdown-arrow {
+        width: 1.25rem;
+        height: 1.25rem;
+        color: #6B7280;
+        transition: transform 0.2s ease;
+        flex-shrink: 0;
+    }
+
+    .tf-dropdown-trigger.open .tf-dropdown-arrow {
+        transform: rotate(180deg);
+    }
+
+    .tf-dropdown-menu {
+        position: absolute;
+        top: calc(100% + 0.5rem);
+        left: 0;
+        z-index: 9999;
+        min-width: 100%;
+        width: max-content;
+        max-width: 280px;
+        background: #ffffff;
+        border: 1px solid #E5E7EB;
+        border-radius: 0.75rem;
+        box-shadow: 0 16px 32px rgba(15, 23, 42, 0.12);
+        opacity: 0;
+        max-height: 240px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        visibility: hidden;
+        transform: translateY(-8px);
+        transition: all 0.2s ease;
+    }
+
+    .tf-dropdown-menu::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .tf-dropdown-menu::-webkit-scrollbar-thumb {
+        background: #d1d5db;
+        border-radius: 999px;
+    }
+
+    .tf-dropdown-menu::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .tf-dropdown-menu.open {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+
+    .tf-dropdown-up .tf-dropdown-menu {
+        top: auto;
+        bottom: calc(100% + 0.5rem);
+        transform: translateY(8px);
+    }
+
+    .tf-dropdown-up .tf-dropdown-menu.open {
+        transform: translateY(0);
+    }
+
+    .tf-dropdown-option {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        width: 100%;
+        padding: 0.75rem 1rem;
+        color: #111827;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        border-bottom: 1px solid #F3F4F6;
+        background: #ffffff;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .tf-dropdown-option:last-child {
+        border-bottom: none;
+    }
+
+    .tf-dropdown-option:hover {
+        background: #F9FAFB;
+    }
+
+    .tf-dropdown-option.selected {
+        background: #DBEAFE;
+        color: #3B82F6;
+        font-weight: 600;
+    }
+
+    .tf-option-indicator {
+        width: 1.25rem;
+        height: 1.25rem;
+        border-radius: 9999px;
+        background: #3B82F6;
+        color: #ffffff;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .tf-dropdown-option.selected .tf-option-indicator {
+        display: flex;
+    }
+
+    .tf-option-label {
+        flex: 1;
+    }
+
+    .tf-option-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        padding: 0.25rem 0.65rem;
+        border-radius: 0.5rem;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        flex-shrink: 0;
+    }
+
+    .tf-badge-low, .tf-badge-completed {
+        background: #DCFCE7;
+        color: #166534;
+    }
+
+    .tf-badge-medium {
+        background: #FEF3C7;
+        color: #92400E;
+    }
+
+    .tf-badge-high {
+        background: #FEE2E2;
+        color: #991B1B;
+    }
+
+    .tf-badge-pending {
+        background: #F3F4F6;
+        color: #6B7280;
+    }
+
+    .tf-badge-in-progress {
+        background: #DBEAFE;
+        color: #1E40AF;
+    }
+
+    .tf-badge-dot {
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 9999px;
+        display: inline-block;
+    }
+
+    .tf-dot-low, .tf-dot-completed {
+        background: #22C55E;
+    }
+
+    .tf-dot-medium {
+        background: #F59E0B;
+    }
+
+    .tf-dot-high {
+        background: #EF4444;
+    }
+
+    .tf-dot-pending {
+        background: #9CA3AF;
+    }
+
+    .tf-dot-in-progress {
+        background: #3B82F6;
+    }
+    .tf-pagination-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border-top: 1px solid #F3F4F6;
+    background: #ffffff;
+    }
+
+    @media (min-width: 768px) {
+        .tf-pagination-wrapper {
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+        }
+    }
+
+    .tf-pagination-info {
+        font-size: 14px;
+        color: #6B7280;
+    }
+
+    .tf-pagination-info span {
+        font-weight: 600;
+        color: #374151;
+    }
+
+    .tf-pagination-list {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .tf-page-link {
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 0.75rem;
+        border: 1px solid #E5E7EB;
+        background: #ffffff;
+        color: #4B5563;
+        font-size: 14px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+    }
+
+    .tf-page-link:hover {
+        background: #EFF6FF;
+        border-color: #BFDBFE;
+        color: #3B82F6;
+    }
+
+    .tf-page-active {
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 0.75rem;
+        background: #3B82F6;
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .tf-page-disabled {
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 0.75rem;
+        border: 1px solid #E5E7EB;
+        background: #F9FAFB;
+        color: #D1D5DB;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: not-allowed;
+    }
+}
