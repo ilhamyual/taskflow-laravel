@@ -58,7 +58,7 @@ class DashboardController extends Controller
         $recentTasks = Task::with('project')
             ->where('user_id', $userId)
             ->latest()
-            ->take(4)
+            ->take(5)
             ->get();
 
         $recentProjects = Project::where('user_id', $userId)
@@ -72,7 +72,7 @@ class DashboardController extends Controller
             ->whereDate('due_date', '>=', now())
             ->where('status', '!=', 'completed')
             ->orderBy('due_date', 'asc')
-            ->take(4)
+            ->take(3)
             ->get();
 
         return view('dashboard.index', compact(

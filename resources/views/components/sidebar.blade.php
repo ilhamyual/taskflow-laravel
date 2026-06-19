@@ -158,7 +158,9 @@
     <!-- upgrade box -->
     <div class="mt-auto bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
         <div class="w-10 h-10 bg-blue-50 text-blue-500 rounded-xl flex items-center justify-center mb-4">
-            ♛
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24">
+                <path fill="currentColor" d="m5 16l-2-9l5 4l4-7l4 7l5-4l-2 9zm0 3v-2h14v2z"/>
+            </svg>
         </div>
 
         <h3 class="text-[16px] font-semibold text-blue-600 mb-2">Upgrade to Pro</h3>

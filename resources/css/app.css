@@ -83,6 +83,16 @@
         justify-content: center;
     }
 
+    .tf-progress-chart-dashboard {
+        width: 14rem;
+        height: 14rem;
+    }
+
+    .tf-progress-chart-dashboard .tf-progress-center {
+        width: 8rem;
+        height: 8rem;
+    }
+
     .tf-progress-tooltip {
         position: absolute;
         left: 50%;

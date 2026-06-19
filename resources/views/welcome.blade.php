@@ -351,7 +351,11 @@
         <div class="hidden md:flex w-1/2 items-center justify-center px-6 py-12 bg-gradient-to-br from-blue-50 to-white">
             <div class="w-full max-w-md">
                 <div class="illustration-container">
-                    <div class="illustration-icon">📋</div>
+                    <div class="illustration-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M19 3H5c-1.1 0-2 .9-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5c0-1.1-.9-2-2-2m-9 14H7v-2h3zm7-4H7v-2h10zm0-4H7V7h10z"/>
+                        </svg>
+                    </div>
                     <div class="illustration-text">
                         Stay organized, track progress,
                         <span style="color: var(--primary-blue);">and reach your goals.</span>

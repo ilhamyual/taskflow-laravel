@@ -1,11 +1,17 @@
 <x-layouts.dashboard>
     @php
+        $hour = now()->hour;
+
+        $greeting = match (true) {
+            $hour < 12 => 'Good Morning',
+            $hour < 17 => 'Good Afternoon',
+            default => 'Good Evening',
+        };
+    @endphp
+    @php
         $completedPercentage = $totalTasks > 0 ? round(($completedTasks / $totalTasks) * 100, 1) : 0;
         $inProgressPercentage = $totalTasks > 0 ? round(($inProgressTasks / $totalTasks) * 100, 1) : 0;
         $pendingPercentage = $totalTasks > 0 ? round(($pendingTasks / $totalTasks) * 100, 1) : 0;
-
-        $completedEnd = $completedPercentage;
-        $inProgressEnd = $completedPercentage + $inProgressPercentage;
     @endphp
 
     @php
@@ -27,17 +33,44 @@
     <section class="bg-blue-50 border border-blue-100 rounded-2xl px-8 py-8 mb-7 relative overflow-hidden">
         <div class="relative z-10 max-w-full lg:max-w-[calc(100%-300px)]">
             @if (Auth::check())
-                <h1 class="text-[32px] font-bold text-gray-900 leading-tight break-words">
-                    Welcome back, {{ Auth::user()->name }} 👋
+
+                @php
+                    $firstName = explode(' ', Auth::user()->name)[0];
+                @endphp
+
+                <h1 class="text-[32px] font-bold text-gray-900 leading-tight">
+                    Welcome back, {{ $firstName }}
                 </h1>
-            @else
-                <h1 class="text-[32px] font-bold text-gray-900 leading-tight break-words">
-                    Welcome to TaskFlow 👋
-                </h1>
+
+                <div class="flex flex-wrap gap-3 mt-5">
+
+                    <span class="inline-flex items-center gap-2 px-4 py-2 bg-white rounded-xl text-sm text-gray-700 border">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-blue-500" viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M19 3H5c-1.1 0-2 .9-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5c0-1.1-.9-2-2-2m-9 14H7v-2h3zm7-4H7v-2h10zm0-4H7V7h10z"/>
+                        </svg>
+                        {{ $totalTasks }} Tasks
+                    </span>
+
+                    <span class="inline-flex items-center gap-2 px-4 py-2 bg-white rounded-xl text-sm text-gray-700 border">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-green-500" viewBox="0 0 24 24">
+                            <path fill="currentColor" d="m10 15.17l9.19-9.19l1.41 1.42L10 18L3.4 11.4l1.42-1.41z"/>
+                        </svg>
+                        {{ $completedTasks }} Completed
+                    </span>
+
+                    <span class="inline-flex items-center gap-2 px-4 py-2 bg-white rounded-xl text-sm text-gray-700 border">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-500" viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M10 4H2v16h20V6H12zm0 2l2 2h8v10H4V6z"/>
+                        </svg>
+                        {{ $totalProjects }} Projects
+                    </span>
+
+                </div>
+
             @endif
 
             <p class="text-[17px] text-gray-500 mt-3">
-                Here's what's happening with your projects today.
+                {{ $greeting }}. Here's what's happening with your projects today.
             </p>
         </div>
 
@@ -148,10 +181,10 @@
     </section>
 
     <!-- lower content -->
-    <section class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+    <section class="grid grid-cols-1 xl:grid-cols-3 gap-6 items-stretch">
 
         <!-- task progress -->
-        <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+        <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm h-full xl:min-h-[520px] flex flex-col">
             <div class="flex items-center justify-between mb-8">
                 <h2 class="text-[20px] font-bold text-gray-900">Task Progress</h2>
 
@@ -160,27 +193,51 @@
                 </button>
             </div>
 
-            <div class="flex flex-col items-center justify-center">
+            <div class="flex-1 flex flex-col items-center justify-center">
                 <!-- fake donut chart -->
-                <div
-                    class="group w-56 h-56 rounded-full relative flex items-center justify-center transition duration-300 hover:scale-105"
-                    style="
-                        background:
-                        conic-gradient(
-                            #22c55e 0 {{ $completedEnd }}%,
-                            #3b82f6 {{ $completedEnd }}% {{ $inProgressEnd }}%,
-                            #d1d5db {{ $inProgressEnd }}% 100%
-                        );
-                    "
-                >
-                    <div class="w-32 h-32 bg-white rounded-full flex flex-col items-center justify-center shadow-inner">
-                        <h3 class="text-[34px] font-bold text-gray-900">
-                            {{ $completionPercentage }}%
-                        </h3>
+                <div class="tf-progress-chart tf-progress-chart-dashboard">
+                    <svg class="tf-progress-ring" viewBox="0 0 120 120">
+                        <circle class="tf-progress-track" cx="60" cy="60" r="45"/>
 
-                        <p class="text-[13px] text-gray-500">
-                            Completion
-                        </p>
+                        <circle
+                            class="tf-progress-segment tf-progress-completed"
+                            cx="60" cy="60" r="45" pathLength="100"
+                            stroke-dasharray="{{ $completedPercentage }} 100"
+                            stroke-dashoffset="0"
+                        />
+
+                        <circle
+                            class="tf-progress-segment tf-progress-in-progress"
+                            cx="60" cy="60" r="45" pathLength="100"
+                            stroke-dasharray="{{ $inProgressPercentage }} 100"
+                            stroke-dashoffset="-{{ $completedPercentage }}"
+                        />
+
+                        <circle
+                            class="tf-progress-segment tf-progress-pending"
+                            cx="60" cy="60" r="45" pathLength="100"
+                            stroke-dasharray="{{ $pendingPercentage }} 100"
+                            stroke-dashoffset="-{{ $completedPercentage + $inProgressPercentage }}"
+                        />
+                    </svg>
+
+                    <div class="tf-progress-center">
+                        <h3 class="text-[34px] font-bold text-gray-900">
+                            {{ $completedPercentage }}%
+                        </h3>
+                        <p class="text-[13px] text-gray-500">Completed</p>
+                    </div>
+
+                    <div class="tf-progress-tooltip tf-tooltip-completed">
+                        Completed: {{ $completedPercentage }}%
+                    </div>
+
+                    <div class="tf-progress-tooltip tf-tooltip-in-progress">
+                        In Progress: {{ $inProgressPercentage }}%
+                    </div>
+
+                    <div class="tf-progress-tooltip tf-tooltip-pending">
+                        Pending: {{ $pendingPercentage }}%
                     </div>
                 </div>
 
@@ -222,7 +279,7 @@
         </div>
 
         <!-- recent tasks -->
-        <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+        <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm h-full xl:min-h-[520px] flex flex-col">
             <div class="flex items-center justify-between mb-6">
                 <h2 class="text-[20px] font-bold text-gray-900">Recent Tasks</h2>
 
@@ -234,7 +291,7 @@
                 </a>
             </div>
 
-            <div class="space-y-5">
+            <div class="flex flex-1 flex-col justify-center divide-y divide-gray-100">
                 @forelse ($recentTasks as $task)
                     @php
                         $priorityClass = match($task->priority) {
@@ -245,22 +302,37 @@
 
                         $priorityLabel = ucfirst($task->priority);
 
-                        $statusIconClass = match($task->status) {
-                            'completed' => 'border-green-300 bg-green-50 text-green-500',
-                            'in_progress' => 'border-blue-300 bg-blue-50 text-blue-500',
-                            default => 'border-gray-300 text-gray-300',
+                        $taskIconClass = match($task->status) {
+                            'completed' => 'bg-green-50 text-green-500',
+                            'in_progress' => 'bg-blue-50 text-blue-500',
+                            default => 'bg-gray-100 text-gray-500',
                         };
+
                     @endphp
 
-                    <div class="flex items-center justify-between gap-4 border-b border-gray-100 pb-4 last:border-b-0 last:pb-0">
+                    <div class="flex min-h-[76px] items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                         <div class="flex items-center gap-4 min-w-0">
-                            <div class="w-16 h-16 rounded-2xl bg-green-50 text-green-500 flex items-center justify-center group-hover:scale-110 transition">
-                                <svg xmlns="http://www.w3.org/2000/svg"
-                                    class="w-8 h-8"
-                                    viewBox="0 0 24 24">
-                                    <path fill="currentColor"
-                                        d="m10 15.17l9.19-9.19l1.41 1.42L10 18L3.4 11.4l1.42-1.41z"/>
-                                </svg>
+                            <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl {{ $taskIconClass }}">
+
+                                @if ($task->status === 'completed')
+                                    <svg class="h-6 w-6" viewBox="0 0 24 24">
+                                        <path fill="currentColor"
+                                            d="m10 15.17l9.19-9.19l1.41 1.42L10 18L3.4 11.4l1.42-1.41z"/>
+                                    </svg>
+
+                                @elseif ($task->status === 'in_progress')
+                                    <svg class="h-6 w-6" viewBox="0 0 24 24">
+                                        <path fill="currentColor"
+                                            d="M12 2a10 10 0 1 0 10 10h-2a8 8 0 1 1-8-8z"/>
+                                    </svg>
+
+                                @else
+                                    <svg class="h-6 w-6" viewBox="0 0 24 24">
+                                        <path fill="currentColor"
+                                            d="M19 3H5c-1.1 0-2 .9-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5c0-1.1-.9-2-2-2m-9 14H7v-2h3zm7-4H7v-2h10zm0-4H7V7h10z"/>
+                                    </svg>
+                                @endif
+
                             </div>
 
                             <div class="min-w-0">
@@ -279,7 +351,7 @@
                         </span>
                     </div>
                 @empty
-                    <div class="text-center py-8">
+                    <div class="flex flex-1 flex-col items-center justify-center text-center py-8">
                         <p class="text-[14px] text-gray-500">
                             No recent tasks yet.
                         </p>
@@ -293,19 +365,10 @@
                     </div>
                 @endforelse
             </div>
-
-            <div class="text-center mt-6">
-                <a 
-                    href="{{ route('tasks.index', ['quick_filter' => 'recent', 'sort' => 'latest']) }}" 
-                    class="text-blue-500 font-medium text-[15px] hover:text-blue-600 transition"
-                >
-                    View All Tasks
-                </a>
-            </div>
         </div>
 
         <!-- upcoming deadlines -->
-        <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+        <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm h-full xl:min-h-[520px] flex flex-col">
             <div class="flex items-center justify-between mb-6">
                 <h2 class="text-[20px] font-bold text-gray-900">Upcoming Deadlines</h2>
 
@@ -317,19 +380,23 @@
                 </a>
             </div>
 
-            <div class="space-y-6">
+            <div class="flex flex-1 flex-col justify-center divide-y divide-gray-100">
                 @forelse ($upcomingTasks as $task)
                     @php
-                        $progress = match($task->status) {
-                            'completed' => 100,
-                            'in_progress' => 60,
-                            default => 25,
+
+                        $daysLeft = (int) now()->diffInDays($task->due_date, false);
+
+                        $deadlineText = match (true) {
+                            $daysLeft < 0 => 'Overdue',
+                            $daysLeft === 0 => 'Today',
+                            $daysLeft === 1 => 'Tomorrow',
+                            default => $daysLeft . ' days left',
                         };
 
-                        $icon = match($task->priority) {
-                            'high' => '🔥',
-                            'medium' => '📅',
-                            default => '✅',
+                        $deadlineColor = match (true) {
+                            $daysLeft < 0 => 'text-red-600',
+                            $daysLeft <= 2 => 'text-orange-500',
+                            default => 'text-gray-500',
                         };
 
                         $iconClass = match($task->priority) {
@@ -337,44 +404,83 @@
                             'medium' => 'bg-orange-50 text-orange-500',
                             default => 'bg-blue-50 text-blue-500',
                         };
-
-                        $barClass = match($task->priority) {
-                            'high' => 'bg-red-500',
-                            'medium' => 'bg-orange-500',
-                            default => 'bg-blue-500',
-                        };
                     @endphp
 
-                    <div>
-                        <div class="flex items-center justify-between mb-2 gap-4">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <div class="w-12 h-12 {{ $iconClass }} rounded-xl flex items-center justify-center text-[24px] flex-shrink-0">
-                                    {{ $icon }}
+                        <div class="flex min-h-[108px] flex-col justify-center py-4 first:pt-0 last:pb-0">
+
+                            <div class="flex items-start justify-between gap-4">
+
+                                <div class="flex gap-3 min-w-0">
+
+                                    <div class="w-12 h-12 {{ $iconClass }} rounded-xl flex items-center justify-center flex-shrink-0">
+
+                                        @if($task->priority === 'high')
+                                            <svg xmlns="http://www.w3.org/2000/svg"
+                                                class="w-6 h-6"
+                                                viewBox="0 0 24 24">
+                                                <path fill="currentColor"
+                                                    d="M13 3L4 14h6l-1 7l9-11h-6z"/>
+                                            </svg>
+                                        @elseif($task->priority === 'medium')
+                                            <svg xmlns="http://www.w3.org/2000/svg"
+                                                class="w-6 h-6"
+                                                viewBox="0 0 24 24">
+                                                <path fill="currentColor"
+                                                    d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2m0 16H5V9h14z"/>
+                                            </svg>
+                                        @else
+                                            <svg xmlns="http://www.w3.org/2000/svg"
+                                                class="w-6 h-6"
+                                                viewBox="0 0 24 24">
+                                                <path fill="currentColor"
+                                                    d="m10 15.17l9.19-9.19l1.41 1.42L10 18L3.4 11.4l1.42-1.41z"/>
+                                            </svg>
+                                        @endif
+
+                                    </div>
+
+                                    <div class="min-w-0">
+
+                                        <h3 class="font-semibold text-gray-900 truncate">
+                                            {{ $task->title }}
+                                        </h3>
+
+                                        <p class="text-sm text-gray-500">
+                                            {{ $task->project->name ?? 'No Project' }}
+                                        </p>
+
+                                        <div class="flex items-center gap-2 mt-2">
+
+                                            <span class="px-2 py-1 rounded-lg text-xs {{ $iconClass }}">
+                                                {{ ucfirst($task->priority) }}
+                                            </span>
+
+                                            <span class="px-2 py-1 rounded-lg text-xs bg-gray-100 text-gray-600">
+                                                {{ ucfirst(str_replace('_',' ',$task->status)) }}
+                                            </span>
+
+                                        </div>
+
+                                        <p class="text-sm text-gray-400 mt-2">
+                                            Due:
+                                            {{ \Carbon\Carbon::parse($task->due_date)->format('M d, Y') }}
+                                        </p>
+
+                                    </div>
+
                                 </div>
 
-                                <div class="min-w-0">
-                                    <h3 class="text-[15px] font-semibold text-gray-900 truncate">
-                                        {{ $task->title }}
-                                    </h3>
+                                <div class="text-right flex-shrink-0">
 
-                                    <p class="text-[13px] text-red-500">
-                                        {{ $task->due_date ? \Carbon\Carbon::parse($task->due_date)->format('M d, Y') : '-' }}
+                                    <p class="font-semibold {{ $deadlineColor }}">
+                                        {{ $deadlineText }}
                                     </p>
+
                                 </div>
+
                             </div>
 
-                            <span class="text-[14px] text-gray-700 flex-shrink-0">
-                                {{ $progress }}%
-                            </span>
                         </div>
-
-                        <div class="w-full h-2 bg-gray-200 rounded-full">
-                            <div 
-                                class="h-2 {{ $barClass }} rounded-full" 
-                                style="width: {{ $progress }}%;"
-                            ></div>
-                        </div>
-                    </div>
                 @empty
                     <div class="text-center py-8">
                         <p class="text-[14px] text-gray-500">
@@ -385,6 +491,124 @@
             </div>
         </div>
 
+    </section>
+
+    <section class="grid grid-cols-1 xl:grid-cols-2 gap-6 mt-6">
+        <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-[20px] font-bold text-gray-900">Recent Projects</h2>
+
+                <a href="{{ route('projects.index') }}" class="text-[14px] text-blue-500 font-medium hover:text-blue-600 transition">
+                    View All
+                </a>
+            </div>
+
+            <!-- recent projects -->
+            <div class="space-y-3">
+                @forelse ($recentProjects as $project)
+                    @php
+                        $projectStatusClass = match($project->status) {
+                            'completed' => 'bg-green-50 text-green-600',
+                            'in_progress' => 'bg-blue-50 text-blue-600',
+                            default => 'bg-gray-100 text-gray-600',
+                        };
+                    @endphp
+
+                    <a
+                        href="{{ route('projects.show', $project) }}"
+                        class="flex items-center justify-between gap-4 rounded-xl border border-gray-100 px-4 py-3 hover:border-blue-200 hover:bg-blue-50/40 transition"
+                    >
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-500">
+                                <svg class="h-6 w-6" viewBox="0 0 24 24">
+                                    <path fill="currentColor"
+                                        d="M10 4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/>
+                                </svg>
+                            </div>
+
+                            <div class="min-w-0">
+                                <h3 class="text-[15px] font-semibold text-gray-900 truncate">
+                                    {{ $project->name }}
+                                </h3>
+
+                                <p class="text-[13px] text-gray-500 truncate">
+                                    {{ $project->description ?: 'No description' }}
+                                </p>
+                            </div>
+                        </div>
+
+                        <span class="{{ $projectStatusClass }} px-3 py-1 rounded-lg text-[12px] flex-shrink-0">
+                            {{ ucfirst(str_replace('_', ' ', $project->status)) }}
+                        </span>
+                    </a>
+                @empty
+                    <div class="text-center py-8">
+                        <p class="text-[14px] text-gray-500">No recent projects yet.</p>
+                    </div>
+                @endforelse
+            </div>
+        </div>
+
+        <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+            <h2 class="text-[20px] font-bold text-gray-900 mb-6">Activity Timeline</h2>
+            <!-- Activity Timeline -->
+            <div class="space-y-5">
+                @forelse ($recentTasks->take(4) as $task)
+                    @php
+                        $activityIconClass = match($task->status) {
+                            'completed' => 'bg-green-50 text-green-500',
+                            'in_progress' => 'bg-blue-50 text-blue-500',
+                            default => 'bg-gray-100 text-gray-500',
+                        };
+
+                        $activityText = match($task->status) {
+                            'completed' => 'completed a task',
+                            'in_progress' => 'is working on a task',
+                            default => 'created a task',
+                        };
+                    @endphp
+
+                    <div class="relative flex gap-3">
+                        <div class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl {{ $activityIconClass }}">
+                            @if ($task->status === 'completed')
+                                <svg class="h-5 w-5" viewBox="0 0 24 24">
+                                    <path fill="currentColor"
+                                        d="m10 15.17l9.19-9.19l1.41 1.42L10 18L3.4 11.4l1.42-1.41z"/>
+                                </svg>
+                            @elseif ($task->status === 'in_progress')
+                                <svg class="h-5 w-5" viewBox="0 0 24 24">
+                                    <path fill="currentColor"
+                                        d="M12 2a10 10 0 1 0 10 10h-2a8 8 0 1 1-8-8z"/>
+                                </svg>
+                            @else
+                                <svg class="h-5 w-5" viewBox="0 0 24 24">
+                                    <path fill="currentColor"
+                                        d="M19 3H5c-1.1 0-2 .9-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5c0-1.1-.9-2-2-2m-9 14H7v-2h3zm7-4H7v-2h10zm0-4H7V7h10z"/>
+                                </svg>
+                            @endif
+                        </div>
+
+                        <div class="min-w-0">
+                            <p class="text-[14px] text-gray-700">
+                                You {{ $activityText }}
+                            </p>
+
+                            <p class="text-[15px] font-semibold text-gray-900 truncate">
+                                {{ $task->title }}
+                            </p>
+
+                            <p class="text-[13px] text-gray-400">
+                                {{ $task->created_at->diffForHumans() }}
+                            </p>
+                        </div>
+                    </div>
+                @empty
+                    <div class="text-center py-8">
+                        <p class="text-[14px] text-gray-500">No recent activity yet.</p>
+                    </div>
+                @endforelse
+            </div>
+        </div>
     </section>
 
 </x-layouts.dashboard>
