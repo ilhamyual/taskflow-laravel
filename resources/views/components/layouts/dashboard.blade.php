@@ -34,11 +34,13 @@
         @include('components.sidebar')
 
         <!-- main content -->
-        <main id="mainContent" class="flex-1 px-4 md:px-5 xl:px-6 overflow-y-auto h-screen [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-
+        <main id="mainContent" class="flex-1 h-screen overflow-y-auto flex flex-col [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">>
+            
             @include('components.topbar')
 
-            {{ $slot }}
+            <div class="flex-1 px-4 md:px-5 xl:px-6">
+                {{ $slot }}
+            </div>
 
             @include('components.footer')
 

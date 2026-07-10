@@ -135,12 +135,16 @@ class ProjectController extends Controller
             'status' => 'required|in:active,completed,archived',
         ]);
 
-        Project::create([
-            'user_id' => auth()->id(),
-            'name' => $request->name,
-            'description' => $request->description,
-            'status' => $request->status,
-        ]);
+    Project::create([
+        'user_id' => auth()->id(),
+        'name' => $request->name,
+        'description' => $request->description,
+        'status' => $request->status,
+
+        'completed_at' => $request->status === 'completed'
+            ? now()
+            : null,
+    ]);
 
         return redirect()
             ->route('projects.index')
@@ -159,11 +163,15 @@ class ProjectController extends Controller
             'status' => 'required|in:active,completed,archived',
         ]);
 
-        $project->update([
-            'name' => $request->name,
-            'description' => $request->description,
-            'status' => $request->status,
-        ]);
+    $project->update([
+        'name' => $request->name,
+        'description' => $request->description,
+        'status' => $request->status,
+
+        'completed_at' => $request->status === 'completed'
+            ? ($project->completed_at ?? now())
+            : null,
+    ]);
 
         return redirect()
             ->route('projects.index')

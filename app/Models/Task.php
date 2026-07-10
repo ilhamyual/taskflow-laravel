@@ -17,6 +17,12 @@ class Task extends Model
         'status',
         'priority',
         'due_date',
+        'completed_at',
+    ];
+
+    protected $casts = [
+        'due_date' => 'date',
+        'completed_at' => 'datetime',
     ];
 
     // 1 task dimiliki oleh 1 user

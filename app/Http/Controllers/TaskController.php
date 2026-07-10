@@ -159,6 +159,15 @@ class TaskController extends Controller
         // pending makin turun = bagus
         $pendingTrend = $makeTrend($pendingThisWeek, $pendingLastWeek, true);
 
+        // additional information for summary cards
+        $inProgressInfo = $totalTasks > 0
+            ? $inProgressPercentage . '% of all tasks'
+            : 'No tasks yet';
+
+        $pendingInfo = $totalTasks > 0
+            ? $pendingPercentage . '% remaining'
+            : 'No tasks yet';
+
         return view('tasks.index', compact(
             'tasks',
             'projects',
@@ -172,8 +181,8 @@ class TaskController extends Controller
             'pendingPercentage',
             'totalTrend',
             'completedTrend',
-            'inProgressTrend',
-            'pendingTrend'
+            'inProgressInfo',
+            'pendingInfo'
         ));
     }
 
@@ -196,6 +205,10 @@ class TaskController extends Controller
             'status' => $request->status,
             'priority' => $request->priority,
             'due_date' => $request->due_date,
+
+            'completed_at' => $request->status === 'completed'
+                ? now()
+                : null,
         ]);
 
         if ($request->redirect_to === 'project_detail' && $request->filled('project_id')) {
@@ -253,6 +266,10 @@ class TaskController extends Controller
             'status' => $request->status,
             'priority' => $request->priority,
             'due_date' => $request->due_date,
+
+            'completed_at' => $request->status === 'completed'
+                ? ($task->completed_at ?? now())
+                : null,
         ]);
 
         if ($request->redirect_to === 'project_detail' && $request->filled('project_id')) {
@@ -264,5 +281,23 @@ class TaskController extends Controller
         return redirect()
             ->route('tasks.index')
             ->with('success', 'Task updated successfully.');
+    }
+
+    public function show(Task $task)
+    {
+        if ($task->user_id !== Auth::id()) {
+            abort(403);
+        }
+
+        $task->load('project');
+
+        $projects = Project::where('user_id', Auth::id())
+            ->orderBy('name')
+            ->get();
+
+        return view('tasks.show', compact(
+            'task',
+            'projects'
+        ));
     }
 }

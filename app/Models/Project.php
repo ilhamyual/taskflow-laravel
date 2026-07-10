@@ -14,6 +14,11 @@ class Project extends Model
         'name',
         'description',
         'status',
+        'completed_at',
+    ];
+
+    protected $casts = [
+        'completed_at' => 'datetime',
     ];
 
     // 1 project dimiliki oleh 1 user

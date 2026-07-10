@@ -148,29 +148,79 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     // task action menu
-    document.querySelectorAll('.taskActionButton').forEach(function (button) {
-        button.addEventListener('click', function (event) {
-            event.stopPropagation();
+    document.querySelectorAll(".taskActionButton").forEach((button)=>{
 
-            const wrapper = button.closest('.task-action-wrapper');
-            const menu = wrapper ? wrapper.querySelector('.taskActionMenu') : null;
+        button.addEventListener("click",(e)=>{
 
-            document.querySelectorAll('.taskActionMenu').forEach(function (item) {
-                if (item !== menu) {
-                    item.classList.add('hidden');
-                }
+            e.stopPropagation();
+
+            document.querySelectorAll(".taskActionMenu").forEach(menu=>{
+                menu.classList.remove("show");
             });
 
-            if (menu) {
-                menu.classList.toggle('hidden');
+            const menu = button.parentElement.querySelector(".taskActionMenu");
+
+            const rect = button.getBoundingClientRect();
+
+            menu.style.left = `${rect.right - 176}px`;
+
+            menu.style.top = `${rect.bottom + 6}px`;
+
+            menu.classList.add("show");
+
+            const menuRect = menu.getBoundingClientRect();
+
+            if(menuRect.bottom > window.innerHeight){
+
+                menu.style.top =
+                    `${rect.top - menuRect.height - 6}px`;
+
             }
+
         });
+
     });
 
-    document.addEventListener('click', function () {
-        document.querySelectorAll('.taskActionMenu').forEach(function (menu) {
-            menu.classList.add('hidden');
+    document.addEventListener("click",()=>{
+
+        document.querySelectorAll(".taskActionMenu").forEach(menu=>{
+
+            menu.classList.remove("show");
+
         });
+
+    });
+
+    const mainContent = document.getElementById("mainContent");
+
+    if (mainContent) {
+        mainContent.addEventListener("scroll", () => {
+
+            document.querySelectorAll(".taskActionMenu").forEach(menu => {
+                menu.classList.remove("show");
+            });
+
+        });
+    }
+
+    window.addEventListener("scroll", () => {
+
+        document.querySelectorAll(".taskActionMenu").forEach(menu => {
+
+            menu.classList.remove("show");
+
+        });
+
+    });
+
+    window.addEventListener("resize", () => {
+
+        document.querySelectorAll(".taskActionMenu").forEach(menu => {
+
+            menu.classList.remove("show");
+
+        });
+
     });
 
     // add task modal

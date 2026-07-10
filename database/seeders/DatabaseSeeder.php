@@ -3,23 +3,39 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Project;
+use App\Models\Task;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $user = User::create([
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+            'name' => 'Hope',
+
+            'email' => 'hope@gmail.com',
+
+            'password' => Hash::make('password'),
         ]);
+
+        Project::factory(15)
+            ->create([
+                'user_id' => $user->id,
+            ])
+            ->each(function ($project) use ($user) {
+
+                Task::factory(rand(15,25))
+                    ->create([
+
+                        'user_id' => $user->id,
+
+                        'project_id' => $project->id,
+
+                    ]);
+
+            });
     }
 }

@@ -10,6 +10,35 @@
 
 
 @layer components {
+
+    /* task untuk dropdown */
+
+    .task-action-wrapper{
+        position:relative;
+    }
+
+    .taskActionMenu{
+        position: fixed;
+        width: 176px;
+        background: white;
+        border: 1px solid rgb(229 231 235);
+        border-radius: 16px;
+        padding: 8px;
+        box-shadow: 0 20px 40px rgba(0,0,0,.15);
+
+        opacity: 0;
+        visibility: hidden;
+        transform: scale(.95);
+
+        transition: .18s;
+        z-index: 99999;
+    }
+
+    .taskActionMenu.show{
+        opacity: 1;
+        visibility: visible;
+        transform: scale(1);
+    }
     
     /* css tombol calce close */
     .tf-btn-cancel {
