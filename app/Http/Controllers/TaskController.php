@@ -291,13 +291,40 @@ class TaskController extends Controller
 
         $task->load('project');
 
+        $project = $task->project;
+
+        $projectStats = null;
+
+        if ($project) {
+
+            $projectStats = [
+
+                'total' => $project->tasks()->count(),
+
+                'completed' => $project->tasks()->where('status','completed')->count(),
+
+                'progress' => $project->tasks()->count()
+                    ? round(
+                        $project->tasks()->where('status','completed')->count()
+                        / $project->tasks()->count() * 100
+                    )
+                    : 0,
+
+            ];
+
+        }
+
         $projects = Project::where('user_id', Auth::id())
             ->orderBy('name')
             ->get();
 
-        return view('tasks.show', compact(
-            'task',
-            'projects'
-        ));
+        return view(
+            'tasks.show',
+            compact(
+                'task',
+                'projects',
+                'projectStats'
+            )
+        );
     }
 }

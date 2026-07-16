@@ -1,12 +1,12 @@
-<div id="topbar" class="sticky top-0 z-50 -mx-6 md:-mx-10 mb-8 bg-[#f8fafc]/95 backdrop-blur-md border-b border-transparent transition-all duration-200">
-    <div class="flex items-center justify-between gap-4 px-6 md:px-10 py-4">
+<div id="topbar"
+    class="sticky top-0 z-50 mb-8 bg-[#f8fafc]/95 backdrop-blur-md transition-all duration-200 rounded-2xl">
+    <div class="flex items-center justify-between gap-6 px-8 lg:px-10 py-5">
         <div class="flex items-center gap-4 w-full">
             <!-- tombol hide/show sidebar -->
             <button
                 type="button"
                 id="sidebarToggle"
-                class="hidden md:flex w-12 h-12 items-center justify-center bg-white border border-gray-200 rounded-xl text-gray-500 hover:text-blue-600 hover:border-blue-300 hover:bg-blue-50 transition duration-200"
-            >
+                class="hidden md:flex w-12 h-12 items-center justify-center bg-white border border-gray-200 rounded-xl text-gray-500 hover:text-blue-600 hover:border-blue-300 hover:bg-blue-50 transition duration-200">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24">
                     <path fill="currentColor" d="M4 6.75A.75.75 0 0 1 4.75 6h14.5a.75.75 0 0 1 0 1.5H4.75A.75.75 0 0 1 4 6.75m0 5A.75.75 0 0 1 4.75 11h14.5a.75.75 0 0 1 0 1.5H4.75A.75.75 0 0 1 4 11.75m0 5A.75.75 0 0 1 4.75 16h14.5a.75.75 0 0 1 0 1.5H4.75A.75.75 0 0 1 4 16.75"/>
                 </svg>

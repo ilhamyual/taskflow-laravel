@@ -14,8 +14,8 @@
         <!-- LEFT -->
         <div class="lg:col-span-2 space-y-6">
 
-            <!-- Header -->
-            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-7">
+            <!-- old Header -->
+            <!-- <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-7">
 
                 <h1 class="text-3xl font-bold text-slate-900">
                     {{ $task->title }}
@@ -25,20 +25,315 @@
                     {{ $task->description ?: 'No description available.' }}
                 </p>
 
+            </div> -->
+
+            <!-- header -->
+             <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-8">
+                <h1 class="text-4xl font-bold text-gray-900">
+                    {{ $task->title }}
+                </h1>
+
+                <div class="flex flex-wrap gap-3 mt-8">
+
+                    {{-- Status --}}
+                    @if($task->status=='completed')
+                        <span class="px-4 py-2 rounded-full bg-green-50 text-green-600 text-sm font-semibold">
+                            ✅ Completed
+                        </span>
+
+                    @elseif($task->status=='in_progress')
+
+                        <span class="px-4 py-2 rounded-full bg-blue-50 text-blue-600 text-sm font-semibold">
+                            🚀 In Progress
+                        </span>
+
+                    @else
+
+                        <span class="px-4 py-2 rounded-full bg-yellow-50 text-yellow-700 text-sm font-semibold">
+                            🕒 Pending
+                        </span>
+
+                    @endif
+
+                    {{-- Priority --}}
+                    @if($task->priority=='high')
+
+                        <span class="px-4 py-2 rounded-full bg-red-50 text-red-600 text-sm font-semibold">
+                            🔥 High
+                        </span>
+
+                    @elseif($task->priority=='medium')
+
+                        <span class="px-4 py-2 rounded-full bg-orange-50 text-orange-600 text-sm font-semibold">
+                            ⚡ Medium
+                        </span>
+
+                    @else
+
+                        <span class="px-4 py-2 rounded-full bg-green-50 text-green-600 text-sm font-semibold">
+                            🍃 Low
+                        </span>
+
+                    @endif
+
+                    {{-- Project --}}
+                    <span class="px-4 py-2 rounded-full bg-gray-100 text-gray-700 text-sm">
+
+                        📁 {{ $task->project?->name ?? 'No Project' }}
+
+                    </span>
+
+                    {{-- Due Date --}}
+                    <span class="px-4 py-2 rounded-full bg-gray-100 text-gray-700 text-sm">
+
+                        📅 {{ $task->due_date?->format('M d, Y') ?? 'No Due Date' }}
+
+                    </span>
+
+                </div>
+
             </div>
 
             <!-- Description -->
-            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-7">
+            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
 
-                <h2 class="text-lg font-semibold text-slate-900 mb-4">
-                    Description
-                </h2>
+                <div class="px-7 py-5 border-b border-gray-100 flex items-center gap-3">
 
-                <p class="text-gray-600 leading-7">
-                    {{ $task->description ?: 'No description available.' }}
-                </p>
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
+
+                        📝
+
+                    </div>
+
+                    <div>
+
+                        <h2 class="text-lg font-semibold text-gray-900">
+                            Description
+                        </h2>
+
+                        <p class="text-sm text-gray-500">
+                            Detailed information about this task
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="p-7">
+                    <p class="text-gray-700 leading-8">
+                        {{ $task->description ?: 'No description available.' }}
+                    </p>
+                </div>
 
             </div>
+
+            <!-- Related Project -->
+            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+
+                <div class="px-7 py-5 border-b border-gray-100 flex items-center gap-3">
+
+                    <div class="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center">
+
+                        📁
+
+                    </div>
+
+                    <div>
+
+                        <h2 class="text-lg font-semibold text-gray-900">
+                            Related Project
+                        </h2>
+
+                        <p class="text-sm text-gray-500">
+                            This task belongs to
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="p-7">
+
+                    @if($task->project)
+
+                        <div class="space-y-6">
+
+                            <div class="flex items-center justify-between">
+
+                                <div>
+
+                                    <h3 class="text-xl font-semibold text-gray-900">
+
+                                        {{ $task->project->name }}
+
+                                    </h3>
+
+                                    <p class="text-sm text-gray-500 mt-1">
+
+                                        Project Overview
+
+                                    </p>
+
+                                </div>
+
+                                <a
+                                    href="{{ route('projects.show', $task->project) }}"
+                                    class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm hover:bg-blue-700 transition">
+
+                                    View Project
+
+                                </a>
+
+                            </div>
+
+                            <div class="space-y-6">
+
+                                {{-- Statistics --}}
+                                <div class="grid grid-cols-3 gap-4">
+
+                                    <div class="rounded-xl bg-gray-50 p-5">
+
+                                        <p class="text-sm text-gray-500">
+                                            Total Tasks
+                                        </p>
+
+                                        <h4 class="text-3xl font-bold mt-2">
+                                            {{ $projectStats['total'] }}
+                                        </h4>
+
+                                    </div>
+
+                                    <div class="rounded-xl bg-green-50 p-5">
+
+                                        <p class="text-sm text-green-600">
+                                            Completed
+                                        </p>
+
+                                        <h4 class="text-3xl font-bold mt-2 text-green-700">
+                                            {{ $projectStats['completed'] }}
+                                        </h4>
+
+                                    </div>
+
+                                    <div class="rounded-xl bg-blue-50 p-5">
+
+                                        <p class="text-sm text-blue-600">
+                                            Progress
+                                        </p>
+
+                                        <h4 class="text-3xl font-bold mt-2 text-blue-700">
+                                            {{ $projectStats['progress'] }}%
+                                        </h4>
+
+                                    </div>
+
+                                </div>
+
+                                {{-- Progress Bar --}}
+                                <div>
+
+                                    <div class="flex justify-between text-sm mb-2">
+
+                                        <span class="text-gray-500">
+                                            Project Progress
+                                        </span>
+
+                                        <span class="font-semibold">
+
+                                            {{ $projectStats['progress'] }}%
+
+                                        </span>
+
+                                    </div>
+
+                                    <div class="w-full h-3 rounded-full bg-gray-200 overflow-hidden">
+
+                                        <div
+                                            class="h-full rounded-full bg-blue-600 transition-all duration-500"
+                                            style="width: {{ $projectStats['progress'] }}%">
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    @else
+
+                        <div class="text-center py-10">
+
+                            <div class="text-5xl mb-3">
+
+                                📂
+
+                            </div>
+
+                            <p class="text-gray-500">
+
+                                No project assigned
+
+                            </p>
+
+                        </div>
+
+                    @endif
+
+                </div>
+
+            </div>
+
+            <!-- Notes -->
+            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+
+                <div class="px-7 py-5 border-b border-gray-100 flex items-center gap-3">
+
+                    <div class="w-10 h-10 rounded-xl bg-yellow-50 flex items-center justify-center">
+
+                        📌
+
+                    </div>
+
+                    <div>
+
+                        <h2 class="text-lg font-semibold text-gray-900">
+                            Notes
+                        </h2>
+
+                        <p class="text-sm text-gray-500">
+                            Personal notes for this task
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="p-12 text-center">
+
+                    <div class="text-6xl mb-4">
+
+                        📝
+
+                    </div>
+
+                    <p class="text-gray-500">
+
+                        No notes yet.
+
+                    </p>
+
+                    <p class="text-sm text-gray-400 mt-2">
+
+                        Notes feature will be available in a future update.
+
+                    </p>
+
+                </div>
+
+            </div>
+
 
         </div>
 
@@ -52,86 +347,88 @@
                     Task Information
                 </h2>
 
-                <div class="space-y-5">
+                <div class="divide-y divide-gray-100">
 
-                    <div>
+                    {{-- Task ID --}}
+                    <div class="py-5">
+
                         <p class="text-xs uppercase tracking-wide text-gray-400 mb-2">
-                            Status
+                            Task ID
                         </p>
 
-                        @if ($task->status === 'completed')
-                            <span class="inline-flex items-center px-3 py-1 rounded-full bg-green-100 text-green-700 text-sm font-semibold">
-                                ✓ Completed
-                            </span>
-                        @elseif ($task->status === 'in_progress')
-                            <span class="inline-flex items-center px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-sm font-semibold">
-                                ⏳ In Progress
-                            </span>
-                        @else
-                            <span class="inline-flex items-center px-3 py-1 rounded-full bg-yellow-100 text-yellow-700 text-sm font-semibold">
-                                🕒 Pending
-                            </span>
-                        @endif
+                        <p class="font-semibold text-gray-900">
+                            TASK-{{ str_pad($task->id, 5, '0', STR_PAD_LEFT) }}
+                        </p>
+
                     </div>
 
-                    <div>
+                    {{-- Owner --}}
+                    <div class="py-5">
+
                         <p class="text-xs uppercase tracking-wide text-gray-400 mb-2">
-                            Priority
+                            Owner
                         </p>
 
-                        @if ($task->priority === 'high')
-                            <span class="inline-flex items-center px-3 py-1 rounded-full bg-red-100 text-red-700 text-sm font-semibold">
-                                🔥 High
-                            </span>
-                        @elseif ($task->priority === 'medium')
-                            <span class="inline-flex items-center px-3 py-1 rounded-full bg-orange-100 text-orange-700 text-sm font-semibold">
-                                ⚡ Medium
-                            </span>
-                        @else
-                            <span class="inline-flex items-center px-3 py-1 rounded-full bg-green-100 text-green-700 text-sm font-semibold">
-                                🍃 Low
-                            </span>
-                        @endif
+                        <div class="flex items-center gap-3">
+
+                            <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center font-bold text-blue-700">
+
+                                {{ strtoupper(substr(Auth::user()->name,0,1)) }}
+
+                            </div>
+
+                            <div>
+
+                                <p class="font-semibold">
+
+                                    {{ Auth::user()->name }}
+
+                                </p>
+
+                                <p class="text-sm text-gray-500">
+
+                                    Task Owner
+
+                                </p>
+
+                            </div>
+
+                        </div>
+
                     </div>
 
-                    <div>
-                        <p class="text-xs uppercase tracking-wide text-gray-400">
-                            Project
-                        </p>
+                    {{-- Created --}}
+                    <div class="py-5">
 
-                        <p class="mt-1">
-                            {{ $task->project?->name ?? '-' }}
-                        </p>
-                    </div>
+                        <p class="text-xs uppercase tracking-wide text-gray-400 mb-2">
 
-                    <div>
-                        <p class="text-xs uppercase tracking-wide text-gray-400">
-                            Due Date
-                        </p>
-
-                        <p class="mt-1">
-                            {{ $task->due_date?->format('M d, Y') ?? '-' }}
-                        </p>
-                    </div>
-
-                    <div>
-                        <p class="text-xs uppercase tracking-wide text-gray-400">
                             Created
+
                         </p>
 
-                        <p class="mt-1">
-                            {{ $task->created_at->format('M d, Y H:i') }}
+                        <p>
+
+                            🕒 {{ $task->created_at->format('M d, Y H:i') }}
+
                         </p>
+
                     </div>
 
-                    <div>
-                        <p class="text-xs uppercase tracking-wide text-gray-400">
+                    {{-- Updated --}}
+                    <div class="py-5">
+
+                        <p class="text-xs uppercase tracking-wide text-gray-400 mb-2">
+
                             Updated
+
                         </p>
 
-                        <p class="mt-1">
-                            {{ $task->updated_at->format('M d, Y H:i') }}
+                        <p>
+
+                            🔄 {{ $task->updated_at->format('M d, Y H:i') }}
+
                         </p>
+
                     </div>
 
                 </div>
@@ -139,16 +436,26 @@
             </div>
 
             <!-- Quick Actions -->
-            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
+            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
 
-                <h2 class="font-semibold text-lg mb-5">
-                    Quick Actions
-                </h2>
+                <div class="px-6 py-5 border-b border-gray-100">
 
-                <div class="space-y-3">
+                    <h2 class="font-semibold text-lg text-gray-900">
+                        Quick Actions
+                    </h2>
+
+                    <p class="text-sm text-gray-500 mt-1">
+                        Manage this task quickly
+                    </p>
+
+                </div>
+
+                <div class="divide-y divide-gray-100">
+
+                    <!-- Edit -->
                     <button
                         type="button"
-                        class="w-full py-3 rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition editTaskButton"
+                        class="w-full flex items-center justify-between px-6 py-5 hover:bg-blue-50 transition editTaskButton"
 
                         data-action="{{ route('tasks.update', $task) }}"
                         data-title="{{ $task->title }}"
@@ -158,20 +465,66 @@
                         data-project-id="{{ $task->project_id }}"
                         data-due-date="{{ optional($task->due_date)->format('Y-m-d') }}"
                     >
-                        Edit Task
+
+                        <div class="text-left">
+
+                            <p class="font-semibold text-gray-900">
+                                ✏ Edit Task
+                            </p>
+
+                            <p class="text-sm text-gray-500">
+                                Update task information
+                            </p>
+
+                        </div>
+
+                        <span class="text-gray-400">
+                            →
+                        </span>
+
                     </button>
 
+                    <!-- Complete -->
                     <button
-                        class="w-full py-3 rounded-xl bg-green-600 text-white hover:bg-green-700 transition">
+                        class="w-full flex items-center justify-between px-6 py-5 hover:bg-green-50 transition">
 
-                        Mark as Completed
+                        <div class="text-left">
+
+                            <p class="font-semibold text-green-600">
+                                ✅ Mark Completed
+                            </p>
+
+                            <p class="text-sm text-gray-500">
+                                Finish this task
+                            </p>
+
+                        </div>
+
+                        <span class="text-gray-400">
+                            →
+                        </span>
 
                     </button>
 
+                    <!-- Delete -->
                     <button
-                        class="w-full py-3 rounded-xl bg-red-600 text-white hover:bg-red-700 transition">
+                        class="w-full flex items-center justify-between px-6 py-5 hover:bg-red-50 transition">
 
-                        Delete Task
+                        <div class="text-left">
+
+                            <p class="font-semibold text-red-600">
+                                🗑 Delete Task
+                            </p>
+
+                            <p class="text-sm text-gray-500">
+                                This action cannot be undone
+                            </p>
+
+                        </div>
+
+                        <span class="text-gray-400">
+                            →
+                        </span>
 
                     </button>
 

@@ -34,7 +34,7 @@
         @include('components.sidebar')
 
         <!-- main content -->
-        <main id="mainContent" class="flex-1 h-screen overflow-y-auto flex flex-col [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">>
+        <main id="mainContent" class="flex-1 h-screen overflow-y-auto flex flex-col [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             
             @include('components.topbar')
 
