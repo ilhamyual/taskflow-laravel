@@ -287,7 +287,7 @@ class DashboardController extends Controller
             ->whereDate('due_date', '>=', now())
             ->where('status', '!=', 'completed')
             ->orderBy('due_date', 'asc')
-            ->take(3)
+            ->take(5)
             ->get();
             
 

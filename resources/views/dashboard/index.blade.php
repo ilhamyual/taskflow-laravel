@@ -786,7 +786,7 @@
             <div class="relative mx-6 flex-1 space-y-1 pb-5
             before:absolute before:left-5 before:top-3
             before:bottom-3 before:w-px before:bg-gray-100">
-                @forelse ($recentActivities->take(3) as $activity)
+                @forelse ($recentActivities->take(5) as $activity)
                     @php
                         $activityIconClass = match (true) {
                             $activity['type'] === 'project' => 'bg-indigo-50 text-indigo-500',

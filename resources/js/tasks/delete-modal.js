@@ -7,6 +7,10 @@ document.addEventListener("DOMContentLoaded",()=>{
     const deleteTaskForm = document.getElementById('deleteTaskForm');
     const deleteTaskTitle = document.getElementById('deleteTaskTitle');
 
+    if (!deleteTaskModal || !deleteTaskForm) {
+        return;
+    }
+
     document.querySelectorAll('.deleteTaskButton').forEach(function (button) {
         button.addEventListener('click', function () {
             if (!deleteTaskModal || !deleteTaskForm) return;
@@ -23,8 +27,6 @@ document.addEventListener("DOMContentLoaded",()=>{
     });
 
     function hideDeleteModal() {
-        if (!deleteTaskModal) return;
-
         deleteTaskModal.classList.add('hidden');
         deleteTaskModal.classList.remove('flex');
     }

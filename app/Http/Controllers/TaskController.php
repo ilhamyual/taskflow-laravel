@@ -327,4 +327,20 @@ class TaskController extends Controller
             )
         );
     }
+
+    public function complete(Task $task)
+    {
+        if ($task->user_id !== Auth::id()) {
+            abort(403);
+        }
+
+        $task->update([
+            'status' => 'completed',
+            'completed_at' => now(),
+        ]);
+
+        return redirect()
+            ->back()
+            ->with('success', 'Task marked as completed successfully.');
+    }
 }
